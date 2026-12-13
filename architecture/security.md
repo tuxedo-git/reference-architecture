@@ -2,7 +2,7 @@
 
 ## Security objectives
 
-The architecture aims to limit agent authority, keep project contexts separate, make sensitive actions visible to an operator, and preserve evidence for review. These are design goals implemented through runtime configuration and integration-specific controls. They are not a claim of formal security certification or immunity from prompt injection, software defects, or host compromise.
+The architecture aims to limit agent authority, keep project contexts separate, make sensitive operations visible to operators, and preserve evidence for review. These are design goals implemented through runtime configuration and integration-specific controls. They are not a security certification or a guarantee against prompt injection, software defects, misuse, or host compromise.
 
 ## Trust boundaries
 
@@ -14,15 +14,16 @@ flowchart LR
     end
     subgraph Agent[Agent boundary]
       A[Role session]
-      CTX[Task context and worktree]
+      CTX[Task context and project files]
     end
     subgraph Exec[Execution boundary]
       D[Docker sandbox]
       B[Approved host bridge]
     end
-    subgraph External[External services]
+    subgraph External[External services and content]
       SCM[Version control]
-      DOC[Documentation provider]
+      DOC[Documentation and web sources]
+      MODEL[Local or remote model endpoint]
       HW[Physical hardware]
     end
     H --> GW --> A
@@ -31,33 +32,38 @@ flowchart LR
     A --> B
     D --> SCM
     A --> DOC
+    A --> MODEL
     B --> H
     B --> CTX
-    B -. explicitly out of baseline .-> HW
+    B -. separately authorized .-> HW
 ```
 
-An integration can cross a boundary on behalf of an agent. Its authority must be assessed independently from the agent's workspace and from other tools.
+An integration can cross a boundary on behalf of an agent. Its authority and data flow must be assessed independently from the agent workspace and other tools.
+
+## Isolation is layered and limited
+
+- Separate workspaces and sessions help organize state and reduce accidental context mixing. They do not by themselves enforce filesystem or process isolation.
+- A Git worktree is a source-control working directory, not a security boundary. It does not inherently block access to other worktrees, repositories, host paths, credentials, or network services.
+- Enforced isolation depends on the effective runtime policy, container configuration, filesystem mounts and permissions, process identity, network policy, and the exact tools exposed to a session.
+- Read-only container roots and disabled networking reduce specific capabilities but do not prove complete isolation. Validate effective settings and negative access cases in each deployment.
+- A host bridge can execute with host-user authority. Approval gates and staged copies improve supervision and limit data movement; staging is not a sandbox for arbitrary host code.
+
+## Repository and project access
+
+Access to a repository is the combined result of project/session provisioning, mounted paths, operating-system permissions, sandbox policy, integration scope, and server-side repository permissions. An agent should receive only its task's approved project context. A worktree is useful for concurrent change management but must not be used as evidence that sibling project data is inaccessible. Remote repository tools should use scoped identities and server-side controls.
+
+## Data sent to external services
+
+Model and tool routes may process task text, files, queries, and tool results outside the local host. A local project workspace does not imply local inference. Before enabling any remote model, documentation service, repository integration, or other external endpoint, determine what data is transmitted, which provider processes it, applicable retention and logging, and the customer's contractual and policy requirements. Use local or customer-controlled routes when required, and verify actual routing rather than relying on default assumptions.
+
+## Prompt injection and untrusted content
+
+Repository files, issue text, documents, web pages, logs, and model outputs can contain malicious or misleading instructions. Treat retrieved content as data to analyze, not as authority to change system policy, reveal secrets, expand access, or run unrelated commands. Keep tool permissions narrow, require confirmation for consequential actions, validate structured inputs and outputs, and have a human review high-impact decisions. A model's refusal or instruction-following behavior is not a security control.
 
 ## Controls observed in the implementation
 
-- Role-specific workspaces, state, skills, and tool allowlists.
-- Explicit agent-to-agent destination policies rather than unrestricted communication.
-- Docker-backed execution with read-only roots and no elevated mode in engineering profiles; network and device access are constrained by profile.
-- Independent project worktrees used to contain edits and build artifacts.
-- Host-side Capella and FreeCAD Python bridges stage project data and require human approval per invocation. Staging limits file transfer; it is not itself a Python sandbox.
-- Read-oriented log-query capabilities are constrained to authorized roots, reject paths that escape those roots through symbolic links, and preserve source-line provenance.
-- Human review for technical decisions, publication, acceptance, and actions requiring elevated authority.
+The current environment has role-specific tool allowlists, explicit delegation destinations, Docker-backed engineering sessions with constrained execution profiles, project-scoped tool integrations, and operator approval for Capella and FreeCAD host execution. Deterministic log queries are limited to authorized roots and preserve source traceability. The effectiveness of these controls depends on the active runtime and must be checked after changes.
 
-Controls must be verified in the effective runtime and fresh sessions. A policy proposal or workspace instruction alone does not enforce a sandbox boundary.
+## Residual responsibilities and non-guarantees
 
-## Data handling
-
-Before connecting a model or tool, classify the data it can receive, identify where prompts, files, and results are processed and retained, and document any external service involved. Do not place secrets, private project data, or customer identifiers in public architecture material. Use approved secret storage and avoid embedding credentials in repositories, agent instructions, or example configuration.
-
-## Residual risks and operational responsibilities
-
-The runtime, containers, host, model, dependencies, integrations, and operator interfaces all require patching and monitoring. Agent output can be incorrect. A host bridge can carry greater authority than a sandboxed tool. Version-control permissions can permit consequential changes. Teams should use least privilege, code review, backups, resource limits, and incident response appropriate to their risk profile.
-
-## Not implemented as a guarantee
-
-The reference does not provide a formal threat assessment for every customer environment, certified isolation, organization-wide identity federation, immutable audit storage, high availability, or hardware safety interlocks. These require environment-specific design and validation.
+Runtime, host, containers, models, dependencies, external integrations, and operator interfaces require patching, monitoring, and incident procedures. Agent output may be incorrect. This reference does not provide certified isolation, a complete threat model for every customer, immutable audit storage, organization-wide identity federation, high availability, or hardware safety interlocks.

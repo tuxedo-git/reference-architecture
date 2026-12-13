@@ -1,18 +1,74 @@
-# Tux-edo Reference Architecture
+# Tux-edo
 
-**Release target:** v0.1.0
+## Agentic Systems Engineering Framework and Reference Architecture
 
+**Reference release:** v0.1.0
 **Document status:** Public architecture baseline
 
-**Implementation status:** A working engineering environment informs this reference. This repository describes its architecture and operating concepts; it is not a turnkey product distribution.
+Tux-edo is an **Agentic Systems Engineering Framework** for organizing AI-assisted engineering work around specialist roles, project context, approved engineering tools, verification evidence, and human governance. This repository is its public **Reference Architecture**: a design basis for organizations planning implementation, integration, and long-term support services.
 
-Tux-edo is a human-directed, multi-agent engineering environment. It combines role-scoped AI assistance with project workspaces, engineering tools, verification practices, and explicit approval boundaries. It is intended to support engineering teams and to provide a basis for implementation, integration, and support services.
+It describes a working implementation as well as patterns that can be adapted to a customer's engineering lifecycle. The architecture is modular: a reusable engineering organization can work across multiple projects while each project retains its own repositories, documentation, permissions, and engineering evidence.
 
-The reference separates capabilities observed in the current implementation from proposed extensions. A capability marked implemented has been configured or exercised in the described environment. It does not imply certification, production suitability, hardware validation, or availability in every installation. Future capabilities require design, implementation, and acceptance in the target customer environment.
+## General architecture
 
-## Start here
+```mermaid
+flowchart TB
+    Human[Human engineering authority]
+    Gateway[Agent Gateway and policy]
+    Coord[Coordinator]
+    Roles[Specialist engineering roles]
+    Worker[Optional local analysis worker]
+    Models[Configured model routes\nlocal or remote by deployment]
+    Tools[Approved engineering integrations]
+    Org[Reusable engineering organization\nroles, shared methods, templates]
+    Projects[Project contexts\nrequirements, repositories, documentation]
+    Evidence[Build, analysis and verification evidence]
+
+    Human --> Gateway
+    Gateway --> Coord
+    Coord --> Roles
+    Roles <--> Worker
+    Gateway --> Models
+    Roles --> Tools
+    Org -. guides .-> Roles
+    Projects --> Roles
+    Tools --> Projects
+    Projects --> Evidence
+    Evidence --> Roles
+    Roles --> Human
+```
+
+The diagram shows logical responsibilities rather than a prescribed network or deployment topology. Access is mediated by the effective runtime and integration policies.
+
+## Core capabilities
+
+- **Role-based engineering assistance:** systems engineering, project management, software, mechanical, electronics, QA, and coordination responsibilities.
+- **Multi-project organization:** reusable role guidance and methods are separated from project-specific repositories, requirements, records, and artifacts.
+- **Controlled collaboration:** explicit delegation destinations, bounded handoffs, and human ownership of technical decisions and acceptance.
+- **Engineering tool integration:** selected repository, documentation, embedded development, systems modeling, CAD, and deterministic log-query capabilities.
+- **Model routing:** local model backends are configured in the current environment. Remote model routes are a deployment choice and must be reviewed for data handling and availability.
+- **Verification support:** isolated builds and host tests, evidence capture, and independent QA review with stated test scope.
+
+Capabilities and role access vary by deployment. See the [tool integration matrix](architecture/tool-integrations.md) for the implementation snapshot and authorization scope.
+
+## Professional services
+
+Services can be scoped around an organization's projects, risk profile, and operational environment:
+
+- **Architecture and readiness assessment:** map engineering workflows, data boundaries, roles, toolchains, and acceptance criteria.
+- **Implementation and enablement:** configure the runtime, role model, project context patterns, isolation controls, and operator practices.
+- **Integration services:** connect approved repositories, model endpoints, and engineering tools; validate role-specific access and failure behavior.
+- **Verification and governance:** establish evidence practices, review gates, access reviews, and change control appropriate to the customer.
+- **Training and adoption:** prepare operators and engineering teams to delegate bounded tasks and review results.
+- **Ongoing support:** plan upgrades, maintain integrations and execution images, review operational health, and assist with incidents under an agreed service scope.
+
+Service levels, supported versions, deliverables, and responsibilities require agreement for each engagement.
+
+## Documentation map
 
 - [Architecture overview](architecture/overview.md)
+- [Project organization and management](architecture/project-management.md)
+- [Tool integrations and authorization matrix](architecture/tool-integrations.md)
 - [Infrastructure model](architecture/infrastructure.md)
 - [Security and trust boundaries](architecture/security.md)
 - [Agent communication](architecture/communication.md)
@@ -21,23 +77,12 @@ The reference separates capabilities observed in the current implementation from
 - [Engineering process](methodology/engineering-process.md)
 - [Verification and validation](methodology/verification-validation.md)
 - [Configuration management](methodology/configuration-management.md)
-- [Role descriptions](agents/README.md)
+- [Agent roles](agents/README.md)
 - [Roadmap](ROADMAP.md)
-- [Representative case study](case-studies/willy/README.md)
+- [Embedded engineering case study](case-studies/willy/README.md)
 
-## Intended audience and service opportunity
+## Limitations
 
-This reference is for engineering leaders, systems integrators, platform operators, and organizations evaluating AI-assisted engineering workflows. A delivery engagement can adapt the role model, connect approved tools and repositories, establish isolation and approval policies, and train operators. Ongoing support can cover upgrades, integration health, model and tool lifecycle, evidence quality, and incident handling. Scope, service levels, supported versions, and acceptance criteria must be agreed for each deployment.
+This reference is not a turnkey product distribution, complete deployment automation, security certification, or guarantee of performance in a customer environment. Implementation guidance is conceptual and omits full runtime configuration, credentials, private prompts, proprietary skills, machine-specific paths, and sensitive infrastructure details.
 
-## Design principles
-
-1. Human authority remains responsible for requirements, technical decisions, release acceptance, and external commitments.
-2. Agents receive only the tools, project context, and delegation destinations required by their roles.
-3. Project work is isolated from other projects and from shared agent instructions.
-4. Verification evidence states what was actually exercised and what was not.
-5. Local or customer-controlled processing is preferred where data handling requires it; model routing is an explicit deployment decision.
-6. Integrations are added incrementally and reviewed against the target environment.
-
-## Scope and limitations
-
-This is a reference architecture, not a product security certification or a complete installation manual. Deployment guides are conceptual. They intentionally omit complete runtime configuration, secrets, private prompts, proprietary skills, machine-specific paths, and environment-specific network details. The release target does not imply that all roadmap items are implemented.
+The implementation snapshot has selected, role-scoped integrations. Its ESP-IDF and pytest-embedded checks were host-side; they do not establish hardware-in-the-loop behavior. Capella and FreeCAD bridges execute host-side automation only with operator approval. Local model availability depends on the serving process and host capacity. No current remote model route is asserted by this reference. Roadmap items require separate implementation and acceptance.

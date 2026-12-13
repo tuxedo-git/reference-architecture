@@ -1,28 +1,24 @@
-# Embedded Firmware Engineering Case Study
+# Willy Embedded Firmware Case Study
 
-This anonymized case study summarizes a representative embedded firmware workflow exercised in the Tux-edo environment. Project names, private paths, internal instructions, and customer-specific design details are omitted.
+This case study retains the project label used by the existing directory. It is not anonymized. It summarizes selected integration and verification evidence already recorded for the Tux-edo implementation without adding project design details, private paths, or internal instructions.
 
-## Objective
+## Purpose
 
-Evaluate whether role-scoped engineering agents could support embedded software work while preserving repository isolation and distinguishing host evidence from physical-device evidence.
+The work evaluated whether role-scoped engineering sessions could invoke embedded development and test tools while keeping host checks distinct from physical-device verification.
 
-## Approach
+## Integration checks
 
-- A human-selected project copy was provided through an independent Git worktree.
-- Software used an isolated ESP-IDF 6.0 build environment.
-- QA independently exercised the available build/test tools and reviewed evidence scope.
-- A temporary ESP-IDF `hello_world` example was built through the stdio MCP workflow.
-- A host-side `pytest-embedded` test exercised message capture and exact matching without a target board.
-- A separate host-native review build and test run exercised the project's CMake/CTest path.
+- **ESP-IDF Tools MCP:** Software and QA accessed the stdio MCP server in their engineering environment. A temporary ESP-IDF `hello_world` example was built. This validates tool integration and a basic toolchain path; it is not a build result for the Willy firmware.
+- **`pytest-embedded`:** Software and QA exercised a host-side test using message capture and exact matching without a target board. This validates fixture/plugin integration in a host test; it does not execute Willy firmware or prove embedded behavior.
 
-## Observed results
+## Project-specific host result
 
-The temporary example build completed. The host-side embedded test passed. A separate native test run reported 92 passing tests in its reviewed snapshot. These results demonstrate that build and host test workflows can be integrated into role-scoped sessions.
+A separate native CMake/CTest run was performed against a Willy review snapshot and reported 92 passing tests. This is a project test result for that source snapshot and host environment. It is not evidence of flashing, hardware-in-the-loop behavior, physical safety, or release acceptance.
 
-## Limitations
+## Scope and limitations
 
-No firmware was flashed and no physical target, sensor, actuator, or HIL setup was exercised in this case study. Host tests and native tests do not establish hardware behavior, safety, or release readiness. The test outcomes apply only to the artifacts and environment used at the time of verification.
+No firmware was flashed and no physical target, sensor, actuator, or HIL setup was exercised in the checks summarized here. Results apply only to the recorded artifacts and environment at the time of execution. They do not establish current branch status or customer acceptance.
 
 ## Service relevance
 
-An implementation engagement can adapt the same pattern to a customer's MCU, SDK, repository, and acceptance process: establish an isolated toolchain, expose only required operations, have QA verify the effective session access, and document the exact boundary between host and hardware evidence. Hardware access requires separate risk controls and approval.
+The pattern can be adapted to another embedded project by provisioning an authorized project context, validating each tool from its intended role, preserving test evidence, and stating whether a result covers integration, project code, simulation, or physical hardware. Hardware access requires separate risk controls and authorization.
