@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/banner.png" alt="Tux-edo Reference Architecture" width="100%">
+</p>
+
 # Tux-edo
 
 ## Agentic Systems Engineering Framework and Reference Architecture
