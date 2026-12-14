@@ -90,3 +90,11 @@ Service levels, supported versions, deliverables, and responsibilities require a
 This reference is not a turnkey product distribution, complete deployment automation, security certification, or guarantee of performance in a customer environment. Implementation guidance is conceptual and omits full runtime configuration, credentials, private prompts, proprietary skills, machine-specific paths, and sensitive infrastructure details.
 
 The implementation snapshot has selected, role-scoped integrations. Its ESP-IDF and pytest-embedded checks were host-side; they do not establish hardware-in-the-loop behavior. Capella and FreeCAD bridges execute host-side automation only with operator approval. Local model availability depends on the serving process and host capacity. No current remote model route is asserted by this reference. Roadmap items require separate implementation and acceptance.
+
+## License
+
+The Tux-edo Reference Architecture documentation is licensed
+under CC BY 4.0.
+
+See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md)
+for details.
