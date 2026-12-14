@@ -96,5 +96,14 @@ The implementation snapshot has selected, role-scoped integrations. Its ESP-IDF 
 The Tux-edo Reference Architecture documentation is licensed
 under CC BY 4.0.
 
+## Contact
+
+For technical questions, feedback, collaboration opportunities,
+implementation services, consulting and business inquiries,
+please use [GitHub Discussions](https://github.com/tuxedo-git/reference-architecture/discussions).
+
+Please do not share confidential or sensitive information
+in public discussions.
+
 See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md)
 for details.
